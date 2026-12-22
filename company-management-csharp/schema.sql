@@ -1,4 +1,5 @@
--- Tables used by the app, exported from our MySQL Workbench model.
+-- Tables used by the app, based on our MySQL Workbench model.
+-- The bonus columns are wider here, because the original ones stopped at 99.99.
 CREATE DATABASE IF NOT EXISTS Company CHARACTER SET utf8mb4;
 USE Company;
 
@@ -14,7 +15,7 @@ CREATE TABLE offices (
     offCountry         CHAR(3)       NOT NULL,
     offCity            VARCHAR(60)   NOT NULL,
     offAddress         VARCHAR(120)  NOT NULL,
-    offThreeYearBonus  DECIMAL(4,2)  NOT NULL,
+    offThreeYearBonus  DECIMAL(11,2) NOT NULL,
     PRIMARY KEY (idOffice),
     FOREIGN KEY (offCountry) REFERENCES countries (idCountry)
 );
@@ -48,7 +49,7 @@ CREATE TABLE monthlypayments (
     payMonth          INT            NOT NULL,
     paySalaryGross    DECIMAL(11,2)  NOT NULL,
     paySalaryNet      DECIMAL(11,2)  NOT NULL,
-    payBonusApplied   DECIMAL(4,2)   NOT NULL,
+    payBonusApplied   DECIMAL(11,2)  NOT NULL,
     PRIMARY KEY (idMonthlyPayment),
     FOREIGN KEY (payEmployee) REFERENCES employees (idEmployee)
 );
