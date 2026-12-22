@@ -1,40 +1,60 @@
-# Company Management App (C# · MySQL)
+# Company payroll app (C# and MySQL)
 
-Databases (Bases de Datos) · UCLM · 2025/2026
+Databases · UCLM · 2025/2026
 
 **Authors:** David Calzado Olmo, Ignacio Romero Torres, Álvaro Fernández Mora
+
+![Report of expenses by country and month](../docs/payroll-report.png)
+
+*Report by country using sample data. For this screenshot, the same queries ran on SQLite instead of MySQL.*
 
 ## What it does
 
 A Windows Forms desktop app to manage the staff and payroll of a company with offices in several countries, backed by a MySQL database.
 
 - **CRUD screens** for countries, offices, employees and positions (an employee's job at an office, with salary and start/end dates)
-- **Monthly payments:** generates each employee's gross and net pay for a given month, applying the country's tax base and the office's three-year bonus
+- **Monthly payments:** generates each employee's gross and net pay for a given month, applying the country's tax rate and the bonus each office pays for every three years worked
 - **Reports:** all payments by office, employees by location, expenses by country and month, expenses by office and month, and payments by employee
 
-## Design
+My part included some of the data model, the employee screen, the layout of the positions screen and three of the reports.
 
-Layered architecture:
+## Data model
 
+```mermaid
+erDiagram
+  countries ||--o{ offices : "has"
+  countries ||--o{ employees : "country of"
+  employees ||--o{ positions : "works in"
+  offices ||--o{ positions : "offers"
+  employees ||--o{ monthlypayments : "is paid"
 ```
-COMPANY/COMPANY/
-├── domain/        entities (Country, Office, Employee, Position, MonthlyPayment) and their DAOs
-├── persistence/   DBBroker: single MySQL connection (singleton)
-└── presentation/  Windows Forms screens and reports
-```
+
+The code has three layers: `domain/` (classes and database access), `persistence/` (the MySQL connection) and `presentation/` (the Windows Forms screens).
 
 ## Run it
 
-Requires .NET 10 (Windows) and a MySQL database named `Company` with the tables `countries`, `offices`, `employees`, `positions` and `monthlypayments`.
+You need .NET 10 on Windows and a MySQL server.
 
-The connection string is read from the `COMPANY_DB_CONNECTION` environment variable. If it is not set, the app connects to `localhost` as `root` with an empty password.
+1. Create the database with [`schema.sql`](schema.sql):
 
-```
-set COMPANY_DB_CONNECTION=server=localhost;database=Company;uid=YOUR_USER;pwd=YOUR_PASSWORD;CharSet=utf8;
-```
+   ```
+   mysql -u YOUR_USER -p < schema.sql
+   ```
 
-Then open `COMPANY/COMPANY.slnx` in Visual Studio and run it.
+2. Set the connection. Without it, the app connects to `localhost` as `root` with an empty password.
+
+   ```
+   set COMPANY_DB_CONNECTION=server=localhost;database=Company;uid=YOUR_USER;pwd=YOUR_PASSWORD;CharSet=utf8;
+   ```
+
+3. Run the app from the same terminal:
+
+   ```
+   dotnet run --project COMPANY/COMPANY
+   ```
+
+Tax rates are stored as fractions, so 21 % is `0.21`.
 
 ## Known limitations
 
-SQL queries are built by concatenating strings rather than using parameters. A real application should use parameterised queries to avoid SQL injection.
+SQL queries are built by joining strings instead of using parameters, so the app is open to SQL injection.
